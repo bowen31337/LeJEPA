@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeJEPA: The Future of Self-Supervised Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #2563eb;
+            color: #2563eb;
+        }
+
+        .tab-inactive {
+            color: #6b7280;
+        }
+
+        .tab-inactive:hover {
+            color: #1f2937;
+        }
+
+        canvas {
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Hero Section -->
+    <header class="relative bg-white border-b border-slate-200 overflow-hidden">
+        <div class="absolute inset-0 z-0 opacity-10">
+            <svg viewBox="0 0 100 100" class="w-full h-full object-cover">
+                <defs>
+                    <radialGradient id="gaussGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style="stop-color:#2563eb;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:0" />
+                    </radialGradient>
+                </defs>
+                <circle cx="50" cy="50" r="40" fill="url(#gaussGrad)" />
+                <path d="M10,50 Q50,0 90,50" stroke="#2563eb" fill="transparent" stroke-width="0.5" />
+                <path d="M10,50 Q50,100 90,50" stroke="#7c3aed" fill="transparent" stroke-width="0.5" />
+            </svg>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+            <div class="max-w-3xl">
+                <div class="flex items-center space-x-2 mb-4">
+                    <span
+                        class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold tracking-wide uppercase">New
+                        Research</span>
+                    <span
+                        class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold tracking-wide uppercase">arXiv:2511.08544</span>
+                </div>
+                <h1 class="text-4xl lg:text-6xl font-bold tracking-tight text-slate-900 mb-6">
+                    LeJEPA: <span class="gradient-text">Provable &amp; Scalable</span> Self-Supervised Learning
+                </h1>
+                <p class="text-xl text-slate-600 mb-8 leading-relaxed">
+                    Say goodbye to brittle heuristics. LeJEPA introduces a theoretically grounded objective that aligns
+                    embeddings to an <strong>isotropic Gaussian</strong> distribution, provably minimizing downstream
+                    risk without stop-gradients or teacher networks.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="scrollToSection('methodology')"
+                        class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition shadow-lg flex items-center">
+                        <span class="material-symbols-outlined mr-2">science</span>
+                        Explore Methodology
+                    </button>
+                    <button onclick="scrollToSection('results')"
+                        class="px-6 py-3 bg-white hover:bg-slate-50 text-slate-700 font-medium rounded-lg border border-slate-300 transition flex items-center">
+                        <span class="material-symbols-outlined mr-2">bar_chart</span>
+                        View Results
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Direct Answer Block -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center">
+                <span class="material-symbols-outlined text-blue-600 mr-3 text-3xl">lightbulb</span>
+                Direct Answer: What is LeJEPA?
+            </h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <p class="text-lg text-slate-700 mb-4">
+                        <strong>LeJEPA</strong> (Latent-Euclidean Joint-Embedding Predictive Architecture) is a new
+                        framework designed to solve the instability issues of previous self-supervised learning (SSL)
+                        methods.
+                    </p>
+                    <p class="text-slate-600 mb-4">
+                        Current SSL methods (like BYOL, DINO, I-JEPA) rely on "heuristics" like <em>stop-gradients</em>,
+                        <em>teacher-student networks</em>, or complex <em>hyperparameter schedules</em> to prevent
+                        representation collapse (where the model outputs the same vector for everything). LeJEPA
+                        replaces these with a rigorous theoretical foundation.
+                    </p>
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mt-6">
+                        <h3 class="font-bold text-blue-900 mb-2">The Core Innovation: SIGReg</h3>
+                        <p class="text-sm text-blue-800">
+                            Instead of ad-hoc tricks, LeJEPA adds a regularization term called <strong>SIGReg</strong>.
+                            This term forces the embeddings to follow an <strong>Isotropic Gaussian</strong>
+                            distribution. The paper proves this specific distribution minimizes the risk of error on
+                            unknown downstream tasks.
+                        </p>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-start p-4 bg-slate-50 rounded-lg">
+                        <span class="material-symbols-outlined text-green-600 mt-1 mr-3">check_circle</span>
+                        <div>
+                            <h4 class="font-semibold text-slate-900">Mathematically Optimal</h4>
+                            <p class="text-sm text-slate-600">Proves that an Isotropic Gaussian embedding space
+                                minimizes worst-case error for linear and non-linear classifiers.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start p-4 bg-slate-50 rounded-lg">
+                        <span class="material-symbols-outlined text-green-600 mt-1 mr-3">check_circle</span>
+                        <div>
+                            <h4 class="font-semibold text-slate-900">Heuristic-Free</h4>
+                            <p class="text-sm text-slate-600">Eliminates teacher networks, stop-gradients, and
+                                asymmetric view requirements. Just one loss function.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start p-4 bg-slate-50 rounded-lg">
+                        <span class="material-symbols-outlined text-green-600 mt-1 mr-3">check_circle</span>
+                        <div>
+                            <h4 class="font-semibold text-slate-900">Scalable &amp; Efficient</h4>
+                            <p class="text-sm text-slate-600">Linear time/memory complexity ($O(N)$). Scales to 1B+
+                                parameters and outperforms on small datasets.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Method Explorer -->
+    <div id="methodology" class="bg-slate-100 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-900">Understanding SIGReg</h2>
+                <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+                    How do we force high-dimensional data to be Gaussian? We use <strong>Sketched Isotropic Gaussian
+                        Regularization</strong>. It works by projecting data onto random lines and checking if the 1D
+                    projection looks Gaussian.
+                </p>
+            </div>
+
+            <!-- Simulation Container -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Simulation Card -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-slate-800">1. The "Sketching" Simulation</h3>
+                        <div class="flex space-x-2">
+                            <button id="resetSim"
+                                class="px-3 py-1 text-sm bg-slate-200 hover:bg-slate-300 rounded text-slate-700">Reset
+                                Data</button>
+                            <button id="toggleDist"
+                                class="px-3 py-1 text-sm bg-blue-100 hover:bg-blue-200 text-blue-700 rounded">Toggle
+                                Non-Gaussian</button>
+                        </div>
+                    </div>
+                    <div
+                        class="relative w-full aspect-video bg-slate-50 rounded-lg overflow-hidden border border-slate-200">
+                        <canvas id="sigregCanvas" class="w-full h-full"></canvas>
+                        <div
+                            class="absolute bottom-4 left-4 bg-white/90 px-3 py-2 rounded shadow text-xs text-slate-600">
+                            <div class="flex items-center"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
+                                Data Points (Embeddings)</div>
+                            <div class="flex items-center mt-1"><span
+                                    class="w-3 h-3 bg-red-500 rounded-full mr-2"></span> Projection Line (Random Slice)
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm text-slate-500 italic">
+                        *Visualization: The blue dots are 2D embeddings. The red line is a random 1D "slice". We project
+                        points onto this line to test if they form a bell curve (Gaussian).
+                    </p>
+                </div>
+
+                <!-- Explanation Card -->
+                <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col justify-center">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">2. The 1D Test (Epps-Pulley)</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex items-center mb-2">
+                                <span class="material-symbols-outlined text-purple-600 mr-2">visibility</span>
+                                <h4 class="font-semibold text-slate-900">Why Projection?</h4>
+                            </div>
+                            <p class="text-sm text-slate-600">Checking a distribution in 1000 dimensions is
+                                computationally impossible (Curse of Dimensionality). By projecting to 1D lines, we make
+                                the problem solvable.</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center mb-2">
+                                <span class="material-symbols-outlined text-purple-600 mr-2">functions</span>
+                                <h4 class="font-semibold text-slate-900">Cramér-Wold Theorem</h4>
+                            </div>
+                            <p class="text-sm text-slate-600">The math backing this: If a distribution looks Gaussian
+                                from <em>every</em> possible angle (projection), it IS a Gaussian distribution.</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center mb-2">
+                                <span class="material-symbols-outlined text-purple-600 mr-2">speed</span>
+                                <h4 class="font-semibold text-slate-900">Efficiency</h4>
+                            </div>
+                            <p class="text-sm text-slate-600">LeJEPA samples random directions at every batch. Over
+                                training, it covers enough angles to "sculpt" the embeddings into a perfect sphere.</p>
+                        </div>
+                    </div>
+                    <div id="projectionHistogram" class="mt-6 h-32 w-full">
+                        <canvas id="histCanvas" width="528" height="256"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 mt-2">Projected Density vs Ideal Gaussian</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-900">Empirical Performance</h2>
+                <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+                    LeJEPA isn't just theory. It scales to massive models and outperforms state-of-the-art baselines,
+                    especially in specialized domains.
+                </p>
+            </div>
+
+            <!-- Interactive Chart Selector -->
+            <div class="flex justify-center mb-8">
+                <div class="bg-slate-100 p-1 rounded-lg inline-flex">
+                    <button onclick="updateChart('galaxy')" id="btn-galaxy"
+                        class="px-4 py-2 rounded-md text-sm font-medium bg-white shadow-sm text-slate-900 transition-all">
+                        In-Domain (Galaxy10)
+                    </button>
+                    <button onclick="updateChart('imagenet')" id="btn-imagenet"
+                        class="px-4 py-2 rounded-md text-sm font-medium text-slate-500 hover:text-slate-900 transition-all">
+                        Large Scale (ImageNet-1K)
+                    </button>
+                    <button onclick="updateChart('stability')" id="btn-stability"
+                        class="px-4 py-2 rounded-md text-sm font-medium text-slate-500 hover:text-slate-900 transition-all">
+                        Stability Analysis
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 items-start">
+                <!-- Chart Container -->
+                <div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-lg p-6 min-h-[400px]">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+
+                <!-- Context Panel -->
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+                    <h3 id="resultTitle" class="text-xl font-bold text-slate-900 mb-4">In-Domain Dominance</h3>
+                    <p id="resultDesc" class="text-slate-600 mb-6 text-sm leading-relaxed">
+                        LeJEPA shines when pretrained directly on specialized data (like Galaxy10). While frontier
+                        models like DINOv2 are trained on massive natural image datasets, LeJEPA can learn effectively
+                        from smaller, domain-specific datasets from scratch, outperforming transfer learning.
+                    </p>
+                    <div class="border-t border-slate-200 pt-4">
+                        <h4 class="font-semibold text-slate-800 text-sm mb-3">Key Metric:</h4>
+                        <div class="flex items-end">
+                            <span id="metricBig" class="text-4xl font-bold text-blue-600">82.7%</span>
+                            <span class="text-slate-500 ml-2 mb-1 text-sm">Accuracy</span>
+                        </div>
+                        <p id="metricSub" class="text-xs text-slate-400 mt-1">vs 67.6% for DINOv2 (Frozen)</p>
+                    </div>
+                    <div class="mt-6 overflow-hidden rounded-lg shadow-sm">
+                        <img id="contextImage" src="assets/galaxy.png" class="w-full object-cover h-32"
+                            alt="Context visualization">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Implementation Code -->
+    <div class="bg-slate-900 py-16 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">Implementing LeJEPA</h2>
+                    <p class="text-slate-300 mb-6">
+                        One of the strongest arguments for LeJEPA is its simplicity. The core logic fits in ~50 lines of
+                        PyTorch. It removes the need for complex memory banks, momentum encoders, or synchronized batch
+                        norm.
+                    </p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-start">
+                            <span class="material-symbols-outlined text-blue-400 mr-3">code</span>
+                            <span><strong>Single Loop:</strong> No separate teacher/student forward passes.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="material-symbols-outlined text-blue-400 mr-3">calculate</span>
+                            <span><strong>Epps-Pulley Statistic:</strong> Efficiently calculated via matrix
+                                operations.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="material-symbols-outlined text-blue-400 mr-3">tune</span>
+                            <span><strong>One Hyperparameter:</strong> Just tune <code
+                                    class="bg-slate-800 px-1 rounded text-blue-300">lambda</code>.</span>
+                        </li>
+                    </ul>
+                    <a href="https://arxiv.org/abs/2511.08544" target="_blank"
+                        class="inline-flex items-center text-blue-400 hover:text-blue-300 font-medium">
+                        View Full Paper on arXiv
+                        <span class="material-symbols-outlined ml-1 text-sm">open_in_new</span>
+                    </a>
+                </div>
+                <div
+                    class="bg-slate-800 rounded-xl p-6 font-mono text-sm overflow-x-auto shadow-2xl border border-slate-700">
+                    <pre><code class="language-python text-slate-300"><span class="text-purple-400">def</span> <span class="text-blue-400">LeJEPA_Loss</span>(z, lambda_val):
+    <span class="text-slate-500"># z: Embeddings [Batch, Views, Dim]</span>
+    
+    <span class="text-slate-500"># 1. Prediction Loss (Variance between views)</span>
+    centers = z.mean(dim=1, keepdim=True)
+    pred_loss = (z - centers).pow(2).mean()
+
+    <span class="text-slate-500"># 2. SIGReg (Gaussian Regularization)</span>
+    <span class="text-purple-400">def</span> SIGReg(x):
+        projs = torch.randn(x.size(1), 1024) 
+        projs = projs / projs.norm(dim=0)
+        x_proj = x @ projs 
+        <span class="text-purple-400">return</span> epps_pulley_test(x_proj)
+
+    reg_loss = SIGReg(z.flatten(0, 1))
+    <span class="text-purple-400">return</span> (1 - lambda_val) * pred_loss + lambda_val * reg_loss</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-8 mt-auto">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500">
+            <p>Based on the paper: <strong>LeJEPA: Provable and Scalable Self-Supervised Learning Without the
+                    Heuristics</strong> (2025)</p>
+            <div class="flex space-x-4 mt-4 md:mt-0">
+                <a href="https://arxiv.org/abs/2511.08544" target="_blank"
+                    class="hover:text-blue-600 flex items-center">
+                    <span class="material-symbols-outlined text-base mr-1">description</span> Paper
+                </a>
+                <a href="#" class="hover:text-blue-600 flex items-center">
+                    <span class="material-symbols-outlined text-base mr-1">code</span> GitHub
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- 1. SIGReg Simulation Logic ---
+        const canvas = document.getElementById('sigregCanvas');
+        const ctx = canvas.getContext('2d');
+        const histCanvas = document.getElementById('histCanvas');
+        const histCtx = histCanvas.getContext('2d');
+
+        let width, height;
+        let points = [];
+        let projectionAngle = 0;
+        let isGaussian = false;
+
+        function resize() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            width = rect.width;
+            height = rect.height;
+
+            const hRect = document.getElementById('projectionHistogram').getBoundingClientRect();
+            histCanvas.width = hRect.width * dpr;
+            histCanvas.height = hRect.height * dpr;
+            histCtx.scale(dpr, dpr);
+        }
+        window.addEventListener('resize', resize);
+
+        function generateData() {
+            points = [];
+            const count = 300;
+            if (isGaussian) {
+                for (let i = 0; i < count; i++) {
+                    let u = 0, v = 0;
+                    while (u === 0) u = Math.random();
+                    while (v === 0) v = Math.random();
+                    let z1 = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+                    let z2 = Math.sqrt(-2.0 * Math.log(u)) * Math.sin(2.0 * Math.PI * v);
+                    points.push({ x: z1 * 50, y: z2 * 50 });
+                }
+            } else {
+                for (let i = 0; i < count; i++) {
+                    if (i < count / 2) {
+                        points.push({ x: (Math.random() - 0.5) * 100 - 60, y: (Math.random() - 0.5) * 40 - 20 });
+                    } else {
+                        points.push({ x: (Math.random() - 0.5) * 100 + 60, y: (Math.random() - 0.5) * 40 + 20 });
+                    }
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            const lineLen = Math.max(width, height);
+            const dx = Math.cos(projectionAngle);
+            const dy = Math.sin(projectionAngle);
+
+            ctx.beginPath();
+            ctx.moveTo(centerX - dx * lineLen, centerY - dy * lineLen);
+            ctx.lineTo(centerX + dx * lineLen, centerY + dy * lineLen);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#3b82f6';
+            const projectedValues = [];
+
+            points.forEach(p => {
+                const screenX = centerX + p.x;
+                const screenY = centerY + p.y;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                const projLen = p.x * dx + p.y * dy;
+                const projX = centerX + projLen * dx;
+                const projY = centerY + projLen * dy;
+
+                ctx.beginPath();
+                ctx.moveTo(screenX, screenY);
+                ctx.lineTo(projX, projY);
+                ctx.strokeStyle = 'rgba(59, 130, 246, 0.1)';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(projX, projY, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+                ctx.fillStyle = '#3b82f6';
+                projectedValues.push(projLen);
+            });
+
+            drawHistogram(projectedValues);
+            projectionAngle += 0.005;
+            requestAnimationFrame(draw);
+        }
+
+        function drawHistogram(values) {
+            const hWidth = histCanvas.width / (window.devicePixelRatio || 1);
+            const hHeight = histCanvas.height / (window.devicePixelRatio || 1);
+            histCtx.clearRect(0, 0, hWidth, hHeight);
+
+            const bins = 40;
+            const binCounts = new Array(bins).fill(0);
+
+            values.forEach(v => {
+                let bin = Math.floor((v + 100) / (200 / bins));
+                if (bin >= 0 && bin < bins) binCounts[bin]++;
+            });
+
+            const maxCount = Math.max(...binCounts, 1);
+            const barWidth = hWidth / bins;
+
+            histCtx.fillStyle = isGaussian ? '#22c55e' : '#f59e0b';
+            binCounts.forEach((count, i) => {
+                const barH = (count / maxCount) * (hHeight * 0.8);
+                histCtx.fillRect(i * barWidth, hHeight - barH, barWidth - 1, barH);
+            });
+
+            histCtx.beginPath();
+            histCtx.strokeStyle = '#64748b';
+            histCtx.lineWidth = 2;
+            for (let x = 0; x < hWidth; x++) {
+                const normalizedX = (x / hWidth) * 6 - 3;
+                const y = Math.exp(-0.5 * normalizedX * normalizedX);
+                const screenY = hHeight - (y * hHeight * 0.8);
+                if (x === 0) histCtx.moveTo(x, screenY);
+                else histCtx.lineTo(x, screenY);
+            }
+            histCtx.stroke();
+        }
+
+        setTimeout(() => {
+            resize();
+            generateData();
+            draw();
+        }, 100);
+
+        document.getElementById('resetSim').onclick = generateData;
+        document.getElementById('toggleDist').onclick = () => {
+            isGaussian = !isGaussian;
+            generateData();
+            const btn = document.getElementById('toggleDist');
+            btn.textContent = isGaussian ? "Switch to Non-Gaussian" : "Switch to Gaussian";
+            btn.className = isGaussian ? "px-3 py-1 text-sm bg-green-100 hover:bg-green-200 text-green-700 rounded" : "px-3 py-1 text-sm bg-blue-100 hover:bg-blue-200 text-blue-700 rounded";
+        };
+
+        // --- 2. Chart Logic ---
+        let myChart;
+        const ctxChart = document.getElementById('performanceChart').getContext('2d');
+
+        const dataSets = {
+            galaxy: {
+                labels: ['LeJEPA (ConvNeXt-V2)', 'LeJEPA (ResNet-34)', 'DINOv2 Small', 'DINOv3 ViT-S'],
+                datasets: [{
+                    label: 'Top-1 Accuracy (%)',
+                    data: [82.72, 83.28, 67.62, 71.38],
+                    backgroundColor: ['#2563eb', '#3b82f6', '#94a3b8', '#cbd5e1'],
+                    borderRadius: 6
+                }]
+            },
+            imagenet: {
+                labels: ['LeJEPA ViT-H/14', 'I-JEPA ViT-H/14', 'MAE ViT-H/14'],
+                datasets: [{
+                    label: 'ImageNet-1K Linear Probe (%)',
+                    data: [79.0, 77.0, 76.0],
+                    backgroundColor: ['#2563eb', '#94a3b8', '#cbd5e1'],
+                    borderRadius: 6
+                }]
+            },
+            stability: {
+                labels: ['Lambda 0.01', 'Lambda 0.05', 'Lambda 0.1', 'Lambda 0.2'],
+                datasets: [{
+                    label: 'Accuracy Consistency',
+                    data: [83.0, 84.3, 83.0, 81.0],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    type: 'line'
+                }]
+            }
+        };
+
+        function initChart() {
+            myChart = new Chart(ctxChart, {
+                type: 'bar',
+                data: dataSets.galaxy,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.parsed.y + '% Accuracy';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, min: 50, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updateChart(type) {
+            ['galaxy', 'imagenet', 'stability'].forEach(t => {
+                document.getElementById('btn-' + t).className = "px-4 py-2 rounded-md text-sm font-medium text-slate-500 hover:text-slate-900 transition-all";
+            });
+            document.getElementById('btn-' + type).className = "px-4 py-2 rounded-md text-sm font-medium bg-white shadow-sm text-slate-900 transition-all";
+
+            const title = document.getElementById('resultTitle');
+            const desc = document.getElementById('resultDesc');
+            const metric = document.getElementById('metricBig');
+            const metricSub = document.getElementById('metricSub');
+            const img = document.getElementById('contextImage');
+
+            if (type === 'galaxy') {
+                myChart.config.type = 'bar';
+                myChart.data = dataSets.galaxy;
+                myChart.options.scales.y.min = 50;
+                title.textContent = "In-Domain Dominance";
+                desc.textContent = "LeJEPA shines when pretrained directly on specialized data (like Galaxy10). While frontier models like DINOv2 are trained on massive natural image datasets, LeJEPA can learn effectively from smaller, domain-specific datasets from scratch.";
+                metric.textContent = "82.7%";
+                metricSub.textContent = "vs 67.6% for DINOv2 (Frozen)";
+                img.src = "assets/galaxy.png";
+            } else if (type === 'imagenet') {
+                myChart.config.type = 'bar';
+                myChart.data = dataSets.imagenet;
+                myChart.options.scales.y.min = 70;
+                title.textContent = "Competitive at Scale";
+                desc.textContent = "On standard large-scale benchmarks like ImageNet-1K, LeJEPA holds its own against top-tier models, achieving ~79% linear probe accuracy with a ViT-Huge model, proving that the simplified objective scales effectively.";
+                metric.textContent = "79.0%";
+                metricSub.textContent = "Top-1 Accuracy (Linear Probe)";
+                img.src = "assets/imagenet.png";
+            } else if (type === 'stability') {
+                myChart.config.type = 'line';
+                myChart.data = dataSets.stability;
+                myChart.options.scales.y.min = 75;
+                title.textContent = "Robust Stability";
+                desc.textContent = "Unlike many SSL methods that require precise tuning of hyperparameters to avoid collapse, LeJEPA is remarkably stable. The accuracy remains high across a wide range of Lambda values.";
+                metric.textContent = "Stable";
+                metricSub.textContent = "Across Lambda 0.01 - 0.1";
+                img.src = "assets/stability.png";
+            }
+            myChart.update();
+        }
+
+        initChart();
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>
